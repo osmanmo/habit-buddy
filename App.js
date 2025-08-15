@@ -19,7 +19,9 @@ import * as Device from 'expo-device';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
-    shouldShowAlert: true,
+    // SDK 53+: use banner/list instead of alert
+    shouldShowBanner: true,
+    shouldShowList: true,
     shouldPlaySound: false,
     shouldSetBadge: false
   })
@@ -211,6 +213,22 @@ export default function App() {
     }
   }, [cancelDailyReminder, scheduleDailyReminder]);
 
+  const onTestNotification = useCallback(async () => {
+    const granted = await requestNotificationPermissions();
+    if (!granted) return;
+    await ensureAndroidChannel();
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: 'Test notification',
+        body: 'This is a local test from Habit Buddy.'
+      },
+      trigger: {
+        seconds: 1,
+        channelId: Platform.OS === 'android' ? 'daily-reminders' : undefined
+      }
+    });
+  }, [ensureAndroidChannel, requestNotificationPermissions]);
+
   const renderHabitItem = ({ item }) => {
     const todayKey = getTodayKey();
     const doneToday = (item.history || {})[todayKey] || false;
@@ -270,6 +288,10 @@ export default function App() {
           </View>
           <Switch value={reminderEnabled} onValueChange={onToggleReminder} />
         </View>
+
+        <Pressable style={styles.testBtn} onPress={onTestNotification}>
+          <Text style={styles.testBtnText}>Test notification</Text>
+        </Pressable>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -392,5 +414,17 @@ const styles = StyleSheet.create({
   reminderSubtitle: {
     color: '#666',
     marginTop: 2
+  },
+  testBtn: {
+    backgroundColor: '#10B981',
+    paddingVertical: 12,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16
+  },
+  testBtnText: {
+    color: 'white',
+    fontWeight: '700'
   }
 });
