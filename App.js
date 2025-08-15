@@ -305,7 +305,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 16,
-    paddingTop: 8
+    paddingTop: 8,
+    paddingBottom: 24
   },
   title: {
     fontSize: 28,
@@ -421,7 +422,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16
+    marginBottom: 32
   },
   testBtnText: {
     color: 'white',
